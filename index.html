@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ダブル・カスタム・ルーレット</title>
+<title>ダブル・カスタム・ルーレット（特大版）</title>
 <style>
   body {
     font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
@@ -16,7 +16,7 @@
     align-items: center;
   }
 
-  /* コントロールパネル（設定画面の開閉ボタン） */
+  /* コントロールパネル */
   .top-controls {
     margin-bottom: 20px;
     width: 100%;
@@ -50,8 +50,6 @@
     flex-wrap: wrap;
     gap: 30px;
     box-sizing: border-box;
-    transition: max-height 0.3s ease-out;
-    overflow: hidden;
   }
 
   .settings-panel.hidden {
@@ -60,11 +58,13 @@
 
   .settings-col {
     flex: 1;
-    min-width: 250px;
+    min-width: 280px;
     background: #f9fbfa;
     padding: 15px;
     border-radius: 8px;
     border: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
   }
 
   .settings-col h3 {
@@ -91,7 +91,7 @@
   }
 
   .option-group {
-    margin-bottom: 10px;
+    margin-bottom: 15px;
     font-size: 14px;
   }
 
@@ -100,7 +100,56 @@
     display: flex;
     align-items: center;
     gap: 5px;
+    font-weight: bold;
   }
+
+  /* 除外履歴エリア */
+  .removed-section {
+    background: #eee;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 15px;
+    flex-grow: 1;
+  }
+
+  .removed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 8px;
+  }
+
+  .btn-clear-history {
+    background: #bdc3c7;
+    color: #333;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .btn-clear-history:hover { background: #95a5a6; color: white; }
+
+  .removed-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .removed-badge {
+    background: #e74c3c;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    word-break: break-all;
+    max-width: 100%;
+  }
+
+  .empty-msg { color: #999; font-size: 12px; }
 
   .btn-update {
     background-color: #2ecc71;
@@ -112,9 +161,7 @@
     font-weight: bold;
     cursor: pointer;
     width: 100%;
-    margin-top: 10px;
   }
-
   .btn-update:hover { background-color: #27ae60; }
 
   /* ルーレット表示エリア */
@@ -122,9 +169,9 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 50px;
+    gap: 60px; /* 少し間隔を広げる */
     width: 100%;
-    max-width: 1000px;
+    max-width: 1200px;
   }
 
   .roulette-box {
@@ -132,39 +179,42 @@
     flex-direction: column;
     align-items: center;
     background: #fff;
-    padding: 20px;
+    padding: 25px;
     border-radius: 12px;
     box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+    width: 100%;
+    max-width: 450px; /* ボックス自体も大きく */
+    box-sizing: border-box;
   }
 
-  .roulette-box.hidden {
-    display: none;
-  }
+  .roulette-box.hidden { display: none; }
 
   .roulette-title {
-    font-size: 20px;
+    font-size: 24px;
     font-weight: bold;
-    margin-bottom: 15px;
+    margin-bottom: 25px;
     color: #333;
   }
 
+  /* ルーレットのサイズを大きく設定 */
   .roulette-wrapper {
     position: relative;
-    width: 300px;
-    height: 300px;
-    margin-bottom: 20px;
+    width: 400px;  /* 300px -> 400px に拡大 */
+    height: 400px; /* 300px -> 400px に拡大 */
+    margin-bottom: 25px;
   }
 
+  /* 針もルーレットのサイズに合わせて少し大きく */
   .pointer {
     position: absolute;
-    top: -15px;
+    top: -20px;
     left: 50%;
     transform: translateX(-50%);
     width: 0;
     height: 0;
-    border-left: 15px solid transparent;
-    border-right: 15px solid transparent;
-    border-top: 35px solid #e74c3c;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 45px solid #e74c3c;
     z-index: 10;
     filter: drop-shadow(0px 3px 3px rgba(0,0,0,0.2));
   }
@@ -174,21 +224,20 @@
     height: 100%;
     border-radius: 50%;
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    /* 今回はJSで回転を制御するためtransitionは外しています */
   }
 
   .controls {
     display: flex;
-    gap: 10px;
+    gap: 15px;
     margin-bottom: 15px;
   }
 
   .btn-spin, .btn-stop {
     color: white;
-    padding: 12px 30px;
-    font-size: 18px;
+    padding: 15px 35px;
+    font-size: 20px;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
@@ -207,12 +256,52 @@
     opacity: 0.7;
   }
 
-  .result {
-    font-size: 22px;
+  .status-message {
+    font-size: 16px;
     font-weight: bold;
-    color: #e74c3c;
-    min-height: 33px;
+    color: #2c3e50;
+    min-height: 24px;
     text-align: center;
+    margin-bottom: 10px;
+  }
+
+  /* 新しい下部の結果表示パネル */
+  .bottom-result {
+    width: 100%;
+    background: #fdf2f2;
+    border: 3px solid #fadbd8;
+    border-radius: 8px;
+    padding: 15px 20px;
+    box-sizing: border-box;
+    text-align: center;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .bottom-result .label {
+    font-size: 14px;
+    color: #e74c3c;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  .bottom-result .winner-text {
+    font-weight: bold;
+    color: #c0392b;
+    line-height: 1.3;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  /* スマホ等で画面が小さい場合の調整 */
+  @media (max-width: 500px) {
+    .roulette-wrapper {
+      width: 300px;
+      height: 300px;
+    }
   }
 
 </style>
@@ -229,28 +318,46 @@
     <h3>メイン（例：人名）</h3>
     <textarea id="items1">Aさん
 Bさん
-Cさん
+とても長い名前を入力しても大丈夫です
 Dさん
 Eさん</textarea>
     <div class="option-group">
       <label><input type="checkbox" id="remove1" checked> 当たった項目を次回から外す</label>
     </div>
+    <div class="removed-section">
+      <div class="removed-header">
+        <span>🚫 除外された項目</span>
+        <button class="btn-clear-history" id="clearHist1">履歴を消去</button>
+      </div>
+      <div class="removed-list" id="removedList1">
+        <span class="empty-msg">まだありません</span>
+      </div>
+    </div>
   </div>
 
   <div class="settings-col">
     <h3>
-      サブ（例：話題・罰ゲーム）
+      サブ（例：話題）
       <label style="font-size: 14px; font-weight: normal; margin-left: 10px;">
         <input type="checkbox" id="useRoulette2" checked> 使用する
       </label>
     </h3>
     <textarea id="items2">最近の失敗談
 マイブーム
-好きな食べ物
+ものすごく長い話題を入力したテスト項目
 モノマネ
 明日の予定</textarea>
     <div class="option-group">
       <label><input type="checkbox" id="remove2"> 当たった項目を次回から外す</label>
+    </div>
+    <div class="removed-section">
+      <div class="removed-header">
+        <span>🚫 除外された項目</span>
+        <button class="btn-clear-history" id="clearHist2">履歴を消去</button>
+      </div>
+      <div class="removed-list" id="removedList2">
+        <span class="empty-msg">まだありません</span>
+      </div>
     </div>
   </div>
 
@@ -263,81 +370,114 @@ Eさん</textarea>
     <div class="roulette-title">メイン・ルーレット</div>
     <div class="roulette-wrapper">
       <div class="pointer"></div>
-      <canvas id="canvas1" width="600" height="600"></canvas>
+      <canvas id="canvas1" width="800" height="800"></canvas>
     </div>
     <div class="controls">
       <button class="btn-spin" id="spin1">回す</button>
       <button class="btn-stop" id="stop1" disabled>ストップ</button>
     </div>
-    <div class="result" id="result1"></div>
+    <div class="status-message" id="status1"></div>
+    
+    <div class="bottom-result">
+      <div class="label">結果</div>
+      <div class="winner-text" id="winnerText1">待機中</div>
+    </div>
   </div>
 
   <div class="roulette-box" id="box2">
     <div class="roulette-title">サブ・ルーレット</div>
     <div class="roulette-wrapper">
       <div class="pointer"></div>
-      <canvas id="canvas2" width="600" height="600"></canvas>
+      <canvas id="canvas2" width="800" height="800"></canvas>
     </div>
     <div class="controls">
       <button class="btn-spin" id="spin2">回す</button>
       <button class="btn-stop" id="stop2" disabled>ストップ</button>
     </div>
-    <div class="result" id="result2"></div>
+    <div class="status-message" id="status2"></div>
+    
+    <div class="bottom-result">
+      <div class="label">結果</div>
+      <div class="winner-text" id="winnerText2">待機中</div>
+    </div>
   </div>
 
 </div>
 
 <script>
-  // 共通のカラーパレット
   const colors = [
     "#ffb3ba", "#ffdfba", "#ffffba", "#baffc9", "#bae1ff", 
     "#e6ccff", "#ffccf9", "#cbf078", "#f8f398", "#f1b963"
   ];
 
-  // ルーレットの動作を管理するクラス（2つのルーレットを簡単に制御するため）
   class Roulette {
-    constructor(canvasId, resultId, spinBtnId, stopBtnId, textareaId, removeCheckboxId) {
+    constructor(canvasId, winnerTextId, statusId, spinBtnId, stopBtnId, textareaId, removeCheckboxId, removedListId, clearHistId) {
       this.canvas = document.getElementById(canvasId);
       this.ctx = this.canvas.getContext('2d');
-      this.resultDiv = document.getElementById(resultId);
+      this.winnerTextDiv = document.getElementById(winnerTextId);
+      this.statusDiv = document.getElementById(statusId);
       this.spinBtn = document.getElementById(spinBtnId);
       this.stopBtn = document.getElementById(stopBtnId);
       this.textarea = document.getElementById(textareaId);
       this.removeCheckbox = document.getElementById(removeCheckboxId);
+      this.removedListDiv = document.getElementById(removedListId);
+      this.clearHistBtn = document.getElementById(clearHistId);
       
       this.items = [];
+      this.removedItems = [];
       this.currentRotation = 0;
       this.speed = 0;
-      this.state = 'idle'; // 'idle', 'spinning', 'stopping'
-      this.friction = 0.98; // 減速の度合い
+      this.state = 'idle';
+      this.friction = 0.98;
       this.animationId = null;
 
-      // ボタンのイベントリスナー登録
       this.spinBtn.addEventListener('click', () => this.startSpin());
       this.stopBtn.addEventListener('click', () => this.stopSpin());
+      this.clearHistBtn.addEventListener('click', () => this.clearHistory());
     }
 
-    // テキストエリアから項目を読み込んで描画
     updateItems() {
       const rawText = this.textarea.value;
       this.items = rawText.split('\n').map(item => item.trim()).filter(item => item !== "");
       this.currentRotation = 0;
       this.canvas.style.transform = `rotate(0deg)`;
-      this.resultDiv.textContent = "";
-      this.drawWheel();
       
-      // 項目がない場合は回せないようにする
+      if (this.winnerTextDiv.textContent === "待機中" || this.items.length === 0) {
+        this.winnerTextDiv.textContent = this.items.length > 0 ? "待機中" : "項目なし";
+        this.winnerTextDiv.style.color = "#7f8c8d";
+        this.winnerTextDiv.style.fontSize = "20px";
+      }
+
+      this.statusDiv.textContent = "";
+      this.drawWheel();
+      this.updateRemovedUI();
+      
       this.spinBtn.disabled = this.items.length === 0;
       this.stopBtn.disabled = true;
     }
 
-    // 盤面の描画
+    clearHistory() {
+      this.removedItems = [];
+      this.updateRemovedUI();
+    }
+
+    updateRemovedUI() {
+      if (this.removedItems.length === 0) {
+        this.removedListDiv.innerHTML = '<span class="empty-msg">まだありません</span>';
+      } else {
+        this.removedListDiv.innerHTML = this.removedItems.map(item => `<span class="removed-badge">${item}</span>`).join('');
+      }
+    }
+
     drawWheel() {
       const width = this.canvas.width;
       const height = this.canvas.height;
       const centerX = width / 2;
       const centerY = height / 2;
-      const radius = width / 2 - 10;
+      const radius = width / 2 - 15;
+      
+      // 中央の穴がなくなったので、外周ギリギリから少し内側までフルに文字を使える
+      const maxTextWidth = radius - 50; 
 
       this.ctx.clearRect(0, 0, width, height);
 
@@ -360,7 +500,7 @@ Eさん</textarea>
         this.ctx.arc(centerX, centerY, radius, startAngle, endAngle);
         this.ctx.fillStyle = colors[i % colors.length];
         this.ctx.fill();
-        this.ctx.lineWidth = 2;
+        this.ctx.lineWidth = 3;
         this.ctx.strokeStyle = "#ffffff";
         this.ctx.stroke();
 
@@ -370,20 +510,26 @@ Eさん</textarea>
         this.ctx.textAlign = "right";
         this.ctx.textBaseline = "middle";
         this.ctx.fillStyle = "#333333";
-        // 項目数が多いと文字が重なるので少し小さくする調整
-        const fontSize = this.items.length > 15 ? 20 : 32;
-        this.ctx.font = `bold ${fontSize}px sans-serif`;
-        this.ctx.fillText(this.items[i], radius - 30, 0);
+        
+        // Canvasの解像度を800に上げたため、フォントサイズも合わせて大きく設定
+        const baseFontSize = this.items.length > 15 ? 24 : 36;
+        this.ctx.font = `bold ${baseFontSize}px sans-serif`;
+        
+        this.ctx.fillText(this.items[i], radius - 20, 0, maxTextWidth);
         this.ctx.restore();
       }
     }
 
-    // 回転開始
     startSpin() {
       if (this.state !== 'idle' || this.items.length === 0) return;
       this.state = 'spinning';
       this.speed = 0;
-      this.resultDiv.textContent = "抽選中...";
+      
+      this.winnerTextDiv.textContent = "ぐるぐる...";
+      this.winnerTextDiv.style.color = "#7f8c8d";
+      this.winnerTextDiv.style.fontSize = "20px";
+      
+      this.statusDiv.textContent = "ストップを押してください";
       
       this.spinBtn.disabled = true;
       this.stopBtn.disabled = false;
@@ -391,28 +537,24 @@ Eさん</textarea>
       this.animate();
     }
 
-    // ストップボタン押下
     stopSpin() {
       if (this.state !== 'spinning') return;
       this.state = 'stopping';
       this.stopBtn.disabled = true;
-      // 止まる位置が毎回少し変わるように、減速力（摩擦）にわずかなランダム性を加える
+      this.statusDiv.textContent = "減速中...";
       this.friction = 0.97 + (Math.random() * 0.015); 
     }
 
-    // アニメーションループ（requestAnimationFrame）
     animate() {
       if (this.state === 'spinning') {
-        // 徐々に加速して最高速度（20）を維持
         this.speed = Math.min(this.speed + 0.5, 20);
       } else if (this.state === 'stopping') {
-        // 徐々に減速
         this.speed *= this.friction;
         if (this.speed < 0.1) {
           this.speed = 0;
           this.state = 'idle';
           this.finishSpin();
-          return; // アニメーション終了
+          return;
         }
       }
 
@@ -421,48 +563,53 @@ Eさん</textarea>
       this.animationId = requestAnimationFrame(() => this.animate());
     }
 
-    // 回転終了後の処理
     finishSpin() {
       this.spinBtn.disabled = false;
+      this.statusDiv.textContent = "";
 
-      // 止まった角度から結果を計算
       const actualRotation = this.currentRotation % 360;
       const adjustedDegree = (360 - actualRotation) % 360;
       const sliceAngle = 360 / this.items.length;
       const winningIndex = Math.floor(adjustedDegree / sliceAngle);
       
       const winner = this.items[winningIndex];
-      this.resultDiv.textContent = `🎉 ${winner} 🎉`;
+      
+      this.winnerTextDiv.textContent = winner;
+      this.winnerTextDiv.style.color = "#c0392b";
+      
+      // 下部の広いスペースなので、フォントを少し大きめに確保
+      let resultFontSize = 32;
+      if (winner.length >= 20) {
+        resultFontSize = 20;
+      } else if (winner.length >= 10) {
+        resultFontSize = 26;
+      }
+      this.winnerTextDiv.style.fontSize = `${resultFontSize}px`;
 
-      // 「当たった項目を次回から外す」処理
       if (this.removeCheckbox.checked) {
-        this.items.splice(winningIndex, 1);
+        const removed = this.items.splice(winningIndex, 1)[0];
         this.textarea.value = this.items.join('\n');
+        this.removedItems.push(removed);
+        this.updateRemovedUI();
         
-        // 結果を見せるために1.5秒待ってから盤面を更新
         setTimeout(() => {
           if(this.items.length > 0) {
             this.currentRotation = 0;
             this.canvas.style.transform = `rotate(0deg)`;
             this.drawWheel();
-            this.resultDiv.textContent = "次の抽選ができます";
+            this.statusDiv.textContent = "盤面を更新しました";
           } else {
             this.drawWheel();
-            this.resultDiv.textContent = "すべての項目が出ました！";
+            this.statusDiv.textContent = "すべての項目が出ました！";
             this.spinBtn.disabled = true;
           }
-        }, 1500);
+        }, 2000); 
       }
     }
   }
 
-  // ==========================================
-  // 初期化と画面制御の処理
-  // ==========================================
-  
-  // 2つのルーレットのインスタンスを作成
-  const roulette1 = new Roulette('canvas1', 'result1', 'spin1', 'stop1', 'items1', 'remove1');
-  const roulette2 = new Roulette('canvas2', 'result2', 'spin2', 'stop2', 'items2', 'remove2');
+  const roulette1 = new Roulette('canvas1', 'winnerText1', 'status1', 'spin1', 'stop1', 'items1', 'remove1', 'removedList1', 'clearHist1');
+  const roulette2 = new Roulette('canvas2', 'winnerText2', 'status2', 'spin2', 'stop2', 'items2', 'remove2', 'removedList2', 'clearHist2');
 
   const settingsPanel = document.getElementById('settingsPanel');
   const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
@@ -470,17 +617,13 @@ Eさん</textarea>
   const useRoulette2Checkbox = document.getElementById('useRoulette2');
   const box2 = document.getElementById('box2');
 
-  // 設定パネルの開閉トグル
   toggleSettingsBtn.addEventListener('click', () => {
     settingsPanel.classList.toggle('hidden');
   });
 
-  // 設定を反映するボタン
   applySettingsBtn.addEventListener('click', () => {
-    // 第1ルーレットの更新
     roulette1.updateItems();
 
-    // 第2ルーレットの使用可否と更新
     if (useRoulette2Checkbox.checked) {
       box2.classList.remove('hidden');
       roulette2.updateItems();
@@ -488,11 +631,9 @@ Eさん</textarea>
       box2.classList.add('hidden');
     }
 
-    // 設定パネルを閉じる
     settingsPanel.classList.add('hidden');
   });
 
-  // ページ読み込み時に一度設定を反映しておく
   applySettingsBtn.click();
 
 </script>
